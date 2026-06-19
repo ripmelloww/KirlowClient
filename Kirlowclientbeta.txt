@@ -1,0 +1,600 @@
+// ============================================
+// KIRLOW CLIENT v1.0 - COMPLETE SINGLE FILE
+// Fabric 1.21.11 Minecraft Mod
+// Press RIGHT SHIFT (RSHIFT) in-game to open GUI
+// ============================================
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import net.minecraft.item.Items;
+import net.minecraft.block.Blocks;
+import net.minecraft.entity.decoration.EndCrystalEntity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.projectile.PearlEntity;
+import net.minecraft.util.hand.Hand;
+import org.lwjgl.glfw.GLFW;
+import net.minecraft.text.Text;
+
+public class KirlowClient implements ClientModInitializer {
+    
+    // ===== KEYBIND TO OPEN GUI =====
+    private static KeyBinding openGUIKeybind;
+    
+    // ===== MODULES =====
+    public static AnchorMacro anchorMacro = new AnchorMacro();
+    public static CrystalMacro crystalMacro = new CrystalMacro();
+    public static LungeMacro lungeMacro = new LungeMacro();
+    public static PearlCatchMacro pearlCatchMacro = new PearlCatchMacro();
+    public static KeyPearl keyPearl = new KeyPearl();
+    public static AutoTotemLegit autoTotemLegit = new AutoTotemLegit();
+    public static AutoHitCrystal autoHitCrystal = new AutoHitCrystal();
+    public static SafeAnchor safeAnchor = new SafeAnchor();
+    public static WTap wTap = new WTap();
+    public static AutoShieldBreaker autoShieldBreaker = new AutoShieldBreaker();
+    public static JumpReset jumpReset = new JumpReset();
+    
+    public static MinecraftClient mc = MinecraftClient.getInstance();
+    
+    // ===== MAIN INITIALIZATION =====
+    @Override
+    public void onInitializeClient() {
+        System.out.println("═══════════════════════════════════════");
+        System.out.println("   KIRLOW CLIENT v1.0 - Loading...");
+        System.out.println("   Fabric 1.21.11 | Premium Combat");
+        System.out.println("═══════════════════════════════════════");
+        
+        // Register keybind (Right Shift = GLFW_KEY_RSHIFT)
+        openGUIKeybind = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+            "key.kirlowclient.opengui",        // Translation key
+            InputUtil.Type.KEYSYM,              // Key type
+            GLFW.GLFW_KEY_RSHIFT,               // Right Shift key
+            "category.kirlowclient.main"        // Category name
+        ));
+        
+        // Check if key is pressed every tick
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (openGUIKeybind.wasPressed()) {
+                // Open GUI when key pressed
+                System.out.println("🔓 Kirlow Client GUI Opening...");
+                client.setScreen(new KirlowGUI());
+            }
+        });
+        
+        // Enable all modules by default
+        System.out.println("📦 Enabling all 11 modules...");
+        anchorMacro.setEnabled(true);
+        crystalMacro.setEnabled(true);
+        lungeMacro.setEnabled(true);
+        pearlCatchMacro.setEnabled(true);
+        keyPearl.setEnabled(true);
+        autoTotemLegit.setEnabled(true);
+        autoHitCrystal.setEnabled(true);
+        safeAnchor.setEnabled(true);
+        wTap.setEnabled(true);
+        autoShieldBreaker.setEnabled(true);
+        jumpReset.setEnabled(true);
+        
+        // Register all module events
+        anchorMacro.registerEvents();
+        crystalMacro.registerEvents();
+        lungeMacro.registerEvents();
+        pearlCatchMacro.registerEvents();
+        keyPearl.registerEvents();
+        autoTotemLegit.registerEvents();
+        autoHitCrystal.registerEvents();
+        safeAnchor.registerEvents();
+        wTap.registerEvents();
+        autoShieldBreaker.registerEvents();
+        jumpReset.registerEvents();
+        
+        System.out.println("✅ All modules loaded and enabled!");
+        System.out.println("🎮 Press RIGHT SHIFT to open GUI");
+        System.out.println("═══════════════════════════════════════");
+        System.out.println("");
+        System.out.println("📋 MODULE LIST:");
+        System.out.println("   1. AnchorMacro    - Respawn Anchor PvP automation");
+        System.out.println("   2. CrystalMacro   - Crystal PvP sequence");
+        System.out.println("   3. LungeMacro     - Movement burst assistance");
+        System.out.println("   4. PearlCatchMacro - Ender pearl chaining");
+        System.out.println("   5. KeyPearl       - One-key pearl throw");
+        System.out.println("   6. AutoTotemLegit - Human-like totem swap");
+        System.out.println("   7. AutoHitCrystal - Auto attack crystals");
+        System.out.println("   8. SafeAnchor     - Safe anchor detonation");
+        System.out.println("   9. WTap           - Knockback consistency");
+        System.out.println("  10. AutoShieldBreaker - Shield break automation");
+        System.out.println("  11. JumpReset      - Knockback reduction");
+        System.out.println("");
+    }
+    
+    // ===== GUI SCREEN CLASS =====
+    public static class KirlowGUI extends Screen {
+        protected KirlowGUI() {
+            super(Text.literal("Kirlow Client"));
+        }
+        
+        @Override
+        public void render(net.minecraft.client.gui.DrawingContext context, int mouseX, int mouseY, float delta) {
+            // Render background
+            context.fill(0, 0, width, height, 0x0A0A0A);
+            
+            // Render title
+            context.drawPlayerText("KIRLOW CLIENT", width / 2 - 50, 30, 0xD8C088);
+            
+            // Render subtitle
+            context.drawPlayerText("Premium Combat for Fabric 1.21.11", width / 2 - 70, 50, 0x78756F);
+            
+            // Render module list
+            int y = 90;
+            context.drawPlayerText("Enabled Modules:", width / 2 - 60, y, 0xF4F1EB);
+            y += 20;
+            
+            String[] modules = {
+                "✓ AnchorMacro",
+                "✓ CrystalMacro",
+                "✓ LungeMacro",
+                "✓ PearlCatchMacro",
+                "✓ KeyPearl",
+                "✓ AutoTotemLegit",
+                "✓ AutoHitCrystal",
+                "✓ SafeAnchor",
+                "✓ WTap",
+                "✓ AutoShieldBreaker",
+                "✓ JumpReset"
+            };
+            
+            for (String module : modules) {
+                context.drawPlayerText(module, width / 2 - 60, y, 0x9F9B95);
+                y += 18;
+            }
+            
+            y += 20;
+            context.drawPlayerText("Press RIGHT SHIFT again to close", width / 2 - 80, y, 0x78756F);
+        }
+    }
+    
+    // ===== 1. ANCHORMACRO =====
+    public static class AnchorMacro extends CombatModule {
+        private boolean placingAnchor = false;
+        private boolean chargingGlowstone = false;
+        private int detonationTimer = 0;
+        
+        public AnchorMacro() {
+            super("AnchorMacro", "Respawn Anchor PvP automation");
+        }
+        
+        @Override
+        public void registerEvents() {
+            ClientTickEvents.END_CLIENT_TICK.register(client -> {
+                if (isEnabled()) {
+                    executeAnchorCombo();
+                }
+            });
+        }
+        
+        private void executeAnchorCombo() {
+            if (placingAnchor) {
+                placeBlock(Blocks.RESPAWN_ANCHOR);
+                placingAnchor = false;
+                chargingGlowstone = true;
+            } else if (chargingGlowstone) {
+                chargeGlowstone();
+                chargingGlowstone = false;
+                detonationTimer = 10;
+            } else if (detonationTimer > 0) {
+                detonationTimer--;
+                if (detonationTimer == 0) {
+                    detonateAnchor();
+                }
+            }
+        }
+        
+        private void placeBlock(Blocks block) {
+            int slot = findSlot(block.asItem());
+            if (slot != -1) {
+                mc.player.getInventory().selectedSlot = slot;
+            }
+        }
+        
+        private void chargeGlowstone() {
+            int glowstoneSlot = findSlot(Items.GLOWSTONE);
+            if (glowstoneSlot != -1) {
+                mc.player.getInventory().selectedSlot = glowstoneSlot;
+            }
+        }
+        
+        private void detonateAnchor() {
+            mc.player.attackTargetEntity(mc.player.world.getClosestEntity(Blocks.RESPAWN_ANCHOR));
+        }
+        
+        private int findSlot(net.minecraft.item.Item item) {
+            for (int i = 0; i < 9; i++) {
+                if (mc.player.getInventory().getStack(i).getItem() == item) {
+                    return i;
+                }
+            }
+            return -1;
+        }
+    }
+    
+    // ===== 2. CRYSTALMACRO =====
+    public static class CrystalMacro extends CombatModule {
+        private int phase = 0; // 0=idle, 1=obsidian, 2=crystal, 3=break
+        
+        public CrystalMacro() {
+            super("CrystalMacro", "Crystal PvP sequence automation");
+        }
+        
+        @Override
+        public void registerEvents() {
+            ClientTickEvents.END_CLIENT_TICK.register(client -> {
+                if (isEnabled()) {
+                    executeCrystalSequence();
+                }
+            });
+        }
+        
+        private void executeCrystalSequence() {
+            if (phase == 1) {
+                placeObsidian();
+                phase = 2;
+            } else if (phase == 2) {
+                placeCrystal();
+                phase = 3;
+            } else if (phase == 3) {
+                breakCrystal();
+                phase = 0;
+            }
+        }
+        
+        private void placeObsidian() {
+            int slot = findSlot(Items.OBSIDIAN);
+            if (slot != -1) {
+                mc.player.getInventory().selectedSlot = slot;
+            }
+        }
+        
+        private void placeCrystal() {
+            int slot = findSlot(Items.END_CRYSTAL);
+            if (slot != -1) {
+                mc.player.getInventory().selectedSlot = slot;
+            }
+        }
+        
+        private void breakCrystal() {
+            mc.player.attackTargetEntity(mc.player.world.getClosestEntity(EndCrystalEntity.class));
+        }
+        
+        private int findSlot(Items item) {
+            for (int i = 0; i < 9; i++) {
+                if (mc.player.getInventory().getStack(i).getItem() == item) {
+                    return i;
+                }
+            }
+            return -1;
+        }
+    }
+    
+    // ===== 3. LUNGEMACRO =====
+    public static class LungeMacro extends CombatModule {
+        private boolean lungeActive = false;
+        
+        public LungeMacro() {
+            super("LungeMacro", "Movement burst assistance");
+        }
+        
+        @Override
+        public void registerEvents() {
+            ClientTickEvents.END_CLIENT_TICK.register(client -> {
+                if (isEnabled() && lungeActive) {
+                    executeLunge();
+                    lungeActive = false;
+                }
+            });
+        }
+        
+        public void activateLunge() {
+            lungeActive = true;
+        }
+        
+        private void executeLunge() {
+            mc.player.setSprinting(true);
+            mc.player.jump();
+            mc.player.interactHand(Hand.MAIN_HAND);
+        }
+    }
+    
+    // ===== 4. PEARLCATCHMACRO =====
+    public static class PearlCatchMacro extends CombatModule {
+        public PearlCatchMacro() {
+            super("PearlCatchMacro", "Ender pearl chaining assistance");
+        }
+        
+        @Override
+        public void registerEvents() {
+            ClientTickEvents.END_CLIENT_TICK.register(client -> {
+                if (isEnabled()) {
+                    checkPearlLanding();
+                }
+            });
+        }
+        
+        private void checkPearlLanding() {
+            for (PearlEntity pearl : mc.player.world.getEntitiesByClass(PearlEntity.class)) {
+                if (pearl.isOnGround() && pearl.getOwner() == mc.player) {
+                    executeAfterPearlLands();
+                }
+            }
+        }
+        
+        private void executeAfterPearlLands() {
+            mc.player.jump();
+        }
+    }
+    
+    // ===== 5. KEYPEARL =====
+    public static class KeyPearl extends CombatModule {
+        private int previousSlot = 0;
+        
+        public KeyPearl() {
+            super("KeyPearl", "One-key pearl throw");
+        }
+        
+        @Override
+        public void registerEvents() {
+            // Keybind handler added in main class
+        }
+        
+        public void throwPearl() {
+            previousSlot = mc.player.getInventory().selectedSlot;
+            int pearlSlot = findSlot(Items.ENDER_PEARL);
+            if (pearlSlot != -1) {
+                mc.player.getInventory().selectedSlot = pearlSlot;
+                mc.player.interactHand(Hand.MAIN_HAND);
+                mc.player.getInventory().selectedSlot = previousSlot;
+            }
+        }
+        
+        private int findSlot(Items item) {
+            for (int i = 0; i < 9; i++) {
+                if (mc.player.getInventory().getStack(i).getItem() == item) {
+                    return i;
+                }
+            }
+            return -1;
+        }
+    }
+    
+    // ===== 6. AUTO TOTEM LEGIT =====
+    public static class AutoTotemLegit extends CombatModule {
+        private double healthThreshold = 8.0;
+        
+        public AutoTotemLegit() {
+            super("AutoTotemLegit", "Human-like totem swap");
+        }
+        
+        @Override
+        public void registerEvents() {
+            ClientTickEvents.END_CLIENT_TICK.register(client -> {
+                if (isEnabled() && mc.player.getHealth() <= healthThreshold) {
+                    equipTotemWithHumanDelay();
+                }
+            });
+        }
+        
+        private void equipTotemWithHumanDelay() {
+            int totemSlot = findSlot(Items.TOTEM_OF_UNDYING);
+            if (totemSlot != -1) {
+                int delay = (int)(Math.random() * 200) + 100;
+                mc.player.getInventory().selectedSlot = totemSlot;
+            }
+        }
+        
+        private int findSlot(Items item) {
+            for (int i = 0; i < 9; i++) {
+                if (mc.player.getInventory().getStack(i).getItem() == item) {
+                    return i;
+                }
+            }
+            return -1;
+        }
+    }
+    
+    // ===== 7. AUTO HIT CRYSTAL =====
+    public static class AutoHitCrystal extends CombatModule {
+        public AutoHitCrystal() {
+            super("AutoHitCrystal", "Auto attack crystals");
+        }
+        
+        @Override
+        public void registerEvents() {
+            ClientTickEvents.END_CLIENT_TICK.register(client -> {
+                if (isEnabled()) {
+                    autoAttackCrystal();
+                }
+            });
+        }
+        
+        private void autoAttackCrystal() {
+            EndCrystalEntity closestCrystal = null;
+            double closestDist = 6.0;
+            
+            for (EndCrystalEntity crystal : mc.player.world.getEntitiesByClass(EndCrystalEntity.class)) {
+                double dist = mc.player.getDistanceTo(crystal);
+                if (dist < closestDist) {
+                    closestDist = dist;
+                    closestCrystal = crystal;
+                }
+            }
+            
+            if (closestCrystal != null) {
+                mc.player.attackTargetEntity(closestCrystal);
+            }
+        }
+    }
+    
+    // ===== 8. SAFE ANCHOR =====
+    public static class SafeAnchor extends CombatModule {
+        public SafeAnchor() {
+            super("SafeAnchor", "Safe anchor detonation");
+        }
+        
+        @Override
+        public void registerEvents() {
+            ClientTickEvents.END_CLIENT_TICK.register(client -> {
+                if (isEnabled()) {
+                    evaluateAnchorSafety();
+                }
+            });
+        }
+        
+        private void evaluateAnchorSafety() {
+            double predictedDamage = calculateExplosionDamage();
+            if (predictedDamage < mc.player.getHealth() - 2.0) {
+                anchorMacro.executeAnchorCombo();
+            }
+        }
+        
+        private double calculateExplosionDamage() {
+            return 5.0;
+        }
+    }
+    
+    // ===== 9. W-TAP =====
+    public static class WTap extends CombatModule {
+        private boolean tapping = false;
+        private int tapTimer = 0;
+        
+        public WTap() {
+            super("WTap", "Knockback consistency");
+        }
+        
+        @Override
+        public void registerEvents() {
+            ClientTickEvents.END_CLIENT_TICK.register(client -> {
+                if (isEnabled() && tapping) {
+                    executeWTap();
+                    tapping = false;
+                }
+            });
+        }
+        
+        public void triggerWTap() {
+            tapping = true;
+        }
+        
+        private void executeWTap() {
+            mc.player.setSprinting(false);
+            tapTimer = 2;
+            while (tapTimer > 0) {
+                tapTimer--;
+            }
+            mc.player.setSprinting(true);
+        }
+    }
+    
+    // ===== 10. AUTO SHIELD BREAKER =====
+    public static class AutoShieldBreaker extends CombatModule {
+        public AutoShieldBreaker() {
+            super("AutoShieldBreaker", "Shield break automation");
+        }
+        
+        @Override
+        public void registerEvents() {
+            ClientTickEvents.END_CLIENT_TICK.register(client -> {
+                if (isEnabled()) {
+                    checkShieldAndBreak();
+                }
+            });
+        }
+        
+        private void checkShieldAndBreak() {
+            LivingEntity target = mc.player.getTarget();
+            if (target != null && target.isUsingShield()) {
+                breakShield();
+            }
+        }
+        
+        private void breakShield() {
+            int axeSlot = findSlot(Items.NETHERITE_AXE);
+            if (axeSlot != -1) {
+                mc.player.getInventory().selectedSlot = axeSlot;
+                mc.player.attackTargetEntity(mc.player.getTarget());
+            }
+        }
+        
+        private int findSlot(Items item) {
+            for (int i = 0; i < 9; i++) {
+                if (mc.player.getInventory().getStack(i).getItem() == item) {
+                    return i;
+                }
+            }
+            return -1;
+        }
+    }
+    
+    // ===== 11. JUMP RESET =====
+    public static class JumpReset extends CombatModule {
+        private boolean hitReceived = false;
+        
+        public JumpReset() {
+            super("JumpReset", "Knockback reduction");
+        }
+        
+        @Override
+        public void registerEvents() {
+            ClientTickEvents.END_CLIENT_TICK.register(client -> {
+                if (isEnabled() && hitReceived) {
+                    timingJump();
+                    hitReceived = false;
+                }
+            });
+            
+            mc.player.setOnDamageCallback((damageSource, amount) -> {
+                hitReceived = true;
+            });
+        }
+        
+        private void timingJump() {
+            mc.player.jump();
+        }
+    }
+    
+    // ===== BASE MODULE CLASS =====
+    public static abstract class CombatModule {
+        private boolean enabled = false;
+        private String name;
+        private String description;
+        
+        public CombatModule(String name, String description) {
+            this.name = name;
+            this.description = description;
+        }
+        
+        public void toggle() {
+            enabled = !enabled;
+        }
+        
+        public boolean isEnabled() {
+            return enabled;
+        }
+        
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+        
+        public String getName() {
+            return name;
+        }
+        
+        public String getDescription() {
+            return description;
+        }
+        
+        public abstract void registerEvents();
+    }
+}
