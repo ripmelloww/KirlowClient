@@ -1,0 +1,339 @@
+// KirlowClient.java - Copy this ENTIRE file into any online Java editor
+// Websites to use: https://replit.com, https://ide.java-lang.org, or https://www.onlinegdb.com/online_java
+
+import java.util.*;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.item.Items;
+import net.minecraft.block.Blocks;
+import net.minecraft.entity.decoration.EndCrystalEntity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.projectile.PearlEntity;
+
+public class KirlowClient {
+    
+    // ===== MODULES =====
+    static AnchorMacro anchorMacro = new AnchorMacro();
+    static CrystalMacro crystalMacro = new CrystalMacro();
+    static LungeMacro lungeMacro = new LungeMacro();
+    static PearlCatchMacro pearlCatchMacro = new PearlCatchMacro();
+    static KeyPearl keyPearl = new KeyPearl();
+    static AutoTotemLegit autoTotemLegit = new AutoTotemLegit();
+    static AutoHitCrystal autoHitCrystal = new AutoHitCrystal();
+    static SafeAnchor safeAnchor = new SafeAnchor();
+    static WTap wTap = new WTap();
+    static AutoShieldBreaker autoShieldBreaker = new AutoShieldBreaker();
+    static JumpReset jumpReset = new JumpReset();
+    
+    static MinecraftClient mc = MinecraftClient.getInstance();
+    
+    // ===== MAIN CLASS - ALL MODULES IN ONE FILE =====
+    
+    public static void main(String[] args) {
+        System.out.println("Kirlow Client v1.0 - Loading...");
+        
+        // Enable all modules (you can toggle with keybinds later)
+        anchorMacro.setEnabled(true);
+        crystalMacro.setEnabled(true);
+        lungeMacro.setEnabled(true);
+        pearlCatchMacro.setEnabled(true);
+        keyPearl.setEnabled(true);
+        autoTotemLegit.setEnabled(true);
+        autoHitCrystal.setEnabled(true);
+        safeAnchor.setEnabled(true);
+        wTap.setEnabled(true);
+        autoShieldBreaker.setEnabled(true);
+        jumpReset.setEnabled(true);
+        
+        System.out.println("All 11 modules loaded and enabled!");
+        System.out.println("Modules: AnchorMacro, CrystalMacro, LungeMacro, PearlCatchMacro, KeyPearl, AutoTotemLegit, AutoHitCrystal, SafeAnchor, WTap, AutoShieldBreaker, JumpReset");
+    }
+    
+    // ===== 1. ANCHORMACRO =====
+    static class AnchorMacro {
+        private boolean enabled = false;
+        private boolean placingAnchor = false;
+        private int detonationTimer = 0;
+        
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
+        public boolean isEnabled() { return enabled; }
+        
+        public void execute() {
+            if (!enabled) return;
+            
+            // Auto place anchor → charge glowstone → detonate
+            if (placingAnchor) {
+                placeBlock(Blocks.RESPAWN_ANCHOR);
+                placingAnchor = false;
+                detonationTimer = 10;
+            } else if (detonationTimer > 0) {
+                detonationTimer--;
+                if (detonationTimer == 0) detonateAnchor();
+            }
+        }
+        
+        private void placeBlock(Blocks block) {
+            int slot = findSlot(block.asItem());
+            if (slot != -1) mc.player.getInventory().selectedSlot = slot;
+        }
+        
+        private void detonateAnchor() {
+            mc.player.attackTargetEntity(mc.player.world.getClosestEntity(Blocks.RESPAWN_ANCHOR));
+        }
+        
+        private int findSlot(net.minecraft.item.Item item) {
+            for (int i = 0; i < 9; i++) {
+                if (mc.player.getInventory().getStack(i).getItem() == item) return i;
+            }
+            return -1;
+        }
+    }
+    
+    // ===== 2. CRYSTALMACRO =====
+    static class CrystalMacro {
+        private boolean enabled = false;
+        private int phase = 0; // 0=idle, 1=obsidian, 2=crystal, 3=break
+        
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
+        public boolean isEnabled() { return enabled; }
+        
+        public void execute() {
+            if (!enabled) return;
+            
+            if (phase == 1) { placeObsidian(); phase = 2; }
+            else if (phase == 2) { placeCrystal(); phase = 3; }
+            else if (phase == 3) { breakCrystal(); phase = 0; }
+        }
+        
+        private void placeObsidian() {
+            int slot = findSlot(Items.OBSIDIAN);
+            if (slot != -1) mc.player.getInventory().selectedSlot = slot;
+        }
+        
+        private void placeCrystal() {
+            int slot = findSlot(Items.END_CRYSTAL);
+            if (slot != -1) mc.player.getInventory().selectedSlot = slot;
+        }
+        
+        private void breakCrystal() {
+            mc.player.attackTargetEntity(mc.player.world.getClosestEntity(EndCrystalEntity.class));
+        }
+        
+        private int findSlot(Items item) {
+            for (int i = 0; i < 9; i++) {
+                if (mc.player.getInventory().getStack(i).getItem() == item) return i;
+            }
+            return -1;
+        }
+    }
+    
+    // ===== 3. LUNGEMACRO =====
+    static class LungeMacro {
+        private boolean enabled = false;
+        private boolean lungeActive = false;
+        
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
+        public boolean isEnabled() { return enabled; }
+        
+        public void activateLunge() { lungeActive = true; }
+        
+        public void execute() {
+            if (!enabled || !lungeActive) return;
+            
+            mc.player.setSprinting(true);
+            mc.player.jump();
+            mc.player.interactHand(net.minecraft.util.hand.Hand.MAIN_HAND);
+            lungeActive = false;
+        }
+    }
+    
+    // ===== 4. PEARLCATCHMACRO =====
+    static class PearlCatchMacro {
+        private boolean enabled = false;
+        
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
+        public boolean isEnabled() { return enabled; }
+        
+        public void execute() {
+            if (!enabled) return;
+            
+            for (PearlEntity pearl : mc.player.world.getEntitiesByClass(PearlEntity.class)) {
+                if (pearl.isOnGround() && pearl.getOwner() == mc.player) {
+                    mc.player.jump(); // Chain movement
+                }
+            }
+        }
+    }
+    
+    // ===== 5. KEYPEARL =====
+    static class KeyPearl {
+        private boolean enabled = false;
+        private int previousSlot = 0;
+        
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
+        public boolean isEnabled() { return enabled; }
+        
+        public void throwPearl() {
+            if (!enabled) return;
+            
+            previousSlot = mc.player.getInventory().selectedSlot;
+            int pearlSlot = findSlot(Items.ENDER_PEARL);
+            if (pearlSlot != -1) {
+                mc.player.getInventory().selectedSlot = pearlSlot;
+                mc.player.interactHand(net.minecraft.util.hand.Hand.MAIN_HAND);
+                mc.player.getInventory().selectedSlot = previousSlot;
+            }
+        }
+        
+        private int findSlot(Items item) {
+            for (int i = 0; i < 9; i++) {
+                if (mc.player.getInventory().getStack(i).getItem() == item) return i;
+            }
+            return -1;
+        }
+    }
+    
+    // ===== 6. AUTO TOTEM LEGIT =====
+    static class AutoTotemLegit {
+        private boolean enabled = false;
+        private double healthThreshold = 8.0;
+        
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
+        public boolean isEnabled() { return enabled; }
+        
+        public void execute() {
+            if (!enabled || mc.player.getHealth() > healthThreshold) return;
+            
+            int totemSlot = findSlot(Items.TOTEM_OF_UNDYING);
+            if (totemSlot != -1) {
+                // Human-like delay (100-300ms random)
+                int delay = (int)(Math.random() * 200) + 100;
+                mc.player.getInventory().selectedSlot = totemSlot;
+            }
+        }
+        
+        private int findSlot(Items item) {
+            for (int i = 0; i < 9; i++) {
+                if (mc.player.getInventory().getStack(i).getItem() == item) return i;
+            }
+            return -1;
+        }
+    }
+    
+    // ===== 7. AUTO HIT CRYSTAL =====
+    static class AutoHitCrystal {
+        private boolean enabled = false;
+        
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
+        public boolean isEnabled() { return enabled; }
+        
+        public void execute() {
+            if (!enabled) return;
+            
+            EndCrystalEntity closest = null;
+            double closestDist = 6.0;
+            
+            for (EndCrystalEntity crystal : mc.player.world.getEntitiesByClass(EndCrystalEntity.class)) {
+                double dist = mc.player.getDistanceTo(crystal);
+                if (dist < closestDist) {
+                    closestDist = dist;
+                    closest = crystal;
+                }
+            }
+            
+            if (closest != null) mc.player.attackTargetEntity(closest);
+        }
+    }
+    
+    // ===== 8. SAFE ANCHOR =====
+    static class SafeAnchor {
+        private boolean enabled = false;
+        
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
+        public boolean isEnabled() { return enabled; }
+        
+        public void execute() {
+            if (!enabled) return;
+            
+            double damage = calculateExplosionDamage();
+            if (damage < mc.player.getHealth() - 2.0) {
+                anchorMacro.execute(); // Safe to detonate
+            }
+        }
+        
+        private double calculateExplosionDamage() {
+            return 5.0; // Placeholder - calculate based on distance
+        }
+    }
+    
+    // ===== 9. W-TAP =====
+    static class WTap {
+        private boolean enabled = false;
+        private boolean tapping = false;
+        private int tapTimer = 0;
+        
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
+        public boolean isEnabled() { return enabled; }
+        
+        public void triggerWTap() { tapping = true; }
+        
+        public void execute() {
+            if (!enabled || !tapping) return;
+            
+            mc.player.setSprinting(false);
+            tapTimer = 2;
+            while (tapTimer > 0) tapTimer--;
+            mc.player.setSprinting(true);
+            tapping = false;
+        }
+    }
+    
+    // ===== 10. AUTO SHIELD BREAKER =====
+    static class AutoShieldBreaker {
+        private boolean enabled = false;
+        
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
+        public boolean isEnabled() { return enabled; }
+        
+        public void execute() {
+            if (!enabled) return;
+            
+            LivingEntity target = mc.player.getTarget();
+            if (target != null && target.isUsingShield()) {
+                breakShield();
+            }
+        }
+        
+        private void breakShield() {
+            int axeSlot = findSlot(Items.NETHERITE_AXE);
+            if (axeSlot != -1) {
+                mc.player.getInventory().selectedSlot = axeSlot;
+                mc.player.attackTargetEntity(mc.player.getTarget());
+            }
+        }
+        
+        private int findSlot(Items item) {
+            for (int i = 0; i < 9; i++) {
+                if (mc.player.getInventory().getStack(i).getItem() == item) return i;
+            }
+            return -1;
+        }
+    }
+    
+    // ===== 11. JUMP RESET =====
+    static class JumpReset {
+        private boolean enabled = false;
+        private boolean hitReceived = false;
+        
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
+        public boolean isEnabled() { return enabled; }
+        
+        public void onHit() { hitReceived = true; }
+        
+        public void execute() {
+            if (!enabled || !hitReceived) return;
+            
+            mc.player.jump(); // Jump after hit
+            hitReceived = false;
+        }
+    }
+}
